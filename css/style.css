@@ -131,6 +131,33 @@ a { color: inherit; text-decoration: none; }
 .nav-links a:nth-child(6):hover, .nav-links a:nth-child(6).active { background: rgba(139, 92, 246, 0.34); }
 .nav-links a:nth-child(7):hover, .nav-links a:nth-child(7).active { background: rgba(6, 182, 212, 0.32); }
 
+/* Active section — light the icon up so it stands out on the dark rail */
+.nav-links a:nth-child(1) { --glow: 255, 107, 107; }
+.nav-links a:nth-child(2) { --glow: 6, 182, 212; }
+.nav-links a:nth-child(3) { --glow: 139, 92, 246; }
+.nav-links a:nth-child(4) { --glow: 245, 165, 36; }
+.nav-links a:nth-child(5) { --glow: 236, 72, 153; }
+.nav-links a:nth-child(6) { --glow: 139, 92, 246; }
+.nav-links a:nth-child(7) { --glow: 6, 182, 212; }
+.nav-links a.active {
+  color: #ffffff !important;
+  background: rgba(var(--glow), 0.6) !important;
+  box-shadow: 0 0 0 2px rgba(var(--glow), 0.9), 0 0 16px 2px rgba(var(--glow), 0.6);
+  transform: scale(1.08);
+}
+.nav-links a.active::before {
+  content: "";
+  position: absolute;
+  left: -10px;
+  top: 50%;
+  width: 4px;
+  height: 60%;
+  border-radius: 4px;
+  background: rgb(var(--glow));
+  box-shadow: 0 0 10px rgb(var(--glow));
+  transform: translateY(-50%);
+}
+
 /* Tooltip below the icon on hover */
 .nav-links a::after {
   content: attr(aria-label);
@@ -338,60 +365,36 @@ a { color: inherit; text-decoration: none; }
   justify-content: space-between;
   gap: 56px;
 }
-.hero-copy { flex: 1; min-width: 0; }
+.hero-copy { flex: 1; min-width: 0; padding-right: 100px; }
 
-/* Scattered US-landmark doodle icons, drifting left to right */
-.hero-decor {
-  position: absolute;
-  inset: 0;
-  z-index: 0;
-  overflow: hidden;
-  pointer-events: none;
-}
-.decor-icon {
-  position: absolute;
-  left: -16%;
-  opacity: 0.5;
-  animation-name: decorDrift;
-  animation-timing-function: linear;
-  animation-iteration-count: infinite;
-}
-.decor-bridge     { width: 110px; top: 10%;  animation-duration: 22s; animation-delay: -3s; }
-.decor-liberty    { width: 64px;  top: 66%;  animation-duration: 17s; animation-delay: -7s; }
-.decor-rushmore   { width: 130px; top: 40%;  animation-duration: 24s; animation-delay: -2s; }
-.decor-capitol    { width: 84px;  top: 6%;   animation-duration: 16s; animation-delay: -5s; }
-.decor-bridge-2   { width: 78px;  top: 58%;  animation-duration: 26s; animation-delay: -15s; }
-.decor-liberty-2  { width: 46px;  top: 20%;  animation-duration: 19s; animation-delay: -11s; }
-.decor-rushmore-2 { width: 92px;  top: 78%;  animation-duration: 20s; animation-delay: -9s; }
-.decor-capitol-2  { width: 60px;  top: 50%;  animation-duration: 23s; animation-delay: -17s; }
-@keyframes decorDrift {
-  0%   { transform: translate(0, 0); }
-  50%  { transform: translate(65vw, -10px); }
-  100% { transform: translate(132vw, 0); }
-}
-@media (prefers-reduced-motion: reduce) {
-  .decor-icon { animation: none; left: 10%; }
-}
-
-/* Trail of small "thinking" dots leading up to the thought cloud */
+/* "Thinking" dots: start at the end of the name and rise at 40deg toward the photo */
 .thought-trail {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-end;
-  justify-content: center;
-  align-self: center;
-  gap: 10px;
-  flex-shrink: 0;
+  position: relative;
+  z-index: 2;
+  display: inline-block;
+  width: 0;
+  height: 0;
+  vertical-align: middle;
 }
 .trail-dot {
+  position: absolute;
+  left: calc(var(--dist) * cos(40deg));
+  top: calc(var(--dist) * sin(40deg) * -1);
+  transform: translate(-50%, -50%);
   border-radius: 50%;
   background: var(--surface);
   border: 3px solid var(--violet);
   box-shadow: var(--shadow-sm);
 }
-.dot-1 { width: 14px; height: 14px; margin-right: 30px; border-color: var(--coral); }
-.dot-2 { width: 24px; height: 24px; margin-right: 14px; border-color: var(--pink); }
-.dot-3 { width: 38px; height: 38px; margin-right: 0; border-color: var(--violet); }
+.dot-1 { --dist: 28px; width: 14px; height: 14px; border-color: var(--coral); }
+.dot-2 { --dist: 90px; width: 24px; height: 24px; border-color: var(--pink); }
+.dot-3 { --dist: 168px; width: 38px; height: 38px; border-color: var(--violet); }
+
+/* Too narrow for the dots to fit between the name and the photo */
+@media (max-width: 1240px) {
+  .hero-copy { padding-right: 0; }
+  .thought-trail { display: none; }
+}
 
 .hero-photo-wrap {
   position: relative;
@@ -434,6 +437,7 @@ a { color: inherit; text-decoration: none; }
   width: 100%;
   height: 100%;
   object-fit: cover;
+  object-position: center top;
   clip-path: url(#thoughtCloud);
 }
 .eyebrow {
@@ -480,28 +484,14 @@ a { color: inherit; text-decoration: none; }
   50% { opacity: 0; }
 }
 .hero-text {
-  max-width: 560px;
+  max-width: 600px;
   color: var(--dark-text-muted);
   font-size: 1.05rem;
   margin-bottom: 32px;
 }
-.hero-status {
-  display: flex;
-  gap: 10px;
-  flex-wrap: wrap;
-  margin-bottom: 28px;
-}
-.status-pill {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  font-size: 0.82rem;
-  font-weight: 600;
+.hero-text strong {
   color: var(--dark-text);
-  background: rgba(255, 255, 255, 0.07);
-  border: 1px solid var(--dark-border);
-  padding: 6px 12px;
-  border-radius: 999px;
+  font-weight: 700;
 }
 .hero-actions {
   display: flex;
@@ -586,6 +576,7 @@ a { color: inherit; text-decoration: none; }
   color: var(--text-muted);
   font-size: 1.05rem;
 }
+.about-text p + p { margin-top: 14px; }
 .about-facts {
   display: flex;
   flex-direction: column;
@@ -854,6 +845,8 @@ a { color: inherit; text-decoration: none; }
 }
 .cert-card h3 { font-size: 0.98rem; color: var(--text); margin-bottom: 4px; }
 .cert-meta { color: var(--text-muted); font-size: 0.85rem; }
+.cert-link { display: inline-block; margin-top: 6px; font-size: 0.85rem; font-weight: 600; color: var(--accent); }
+.cert-link:hover { text-decoration: underline; }
 
 /* CONTACT */
 .contact { text-align: left; }
@@ -863,6 +856,34 @@ a { color: inherit; text-decoration: none; }
   max-width: 480px;
 }
 .contact-links { margin-top: 28px; }
+/* Relocation / work-authorization badges */
+.contact-status {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
+  margin-top: 20px;
+}
+.status-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--text);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  padding: 6px 12px;
+  border-radius: 999px;
+}
+.status-note {
+  margin: 0;
+  max-width: 640px;
+  align-items: flex-start;
+  line-height: 1.5;
+  padding: 10px 16px;
+  border-radius: 14px;
+}
 .contact-resumes {
   display: flex;
   flex-wrap: wrap;
@@ -917,12 +938,8 @@ a { color: inherit; text-decoration: none; }
   .about-grid { grid-template-columns: 1fr; }
   .timeline-item { grid-template-columns: 1fr; }
   .timeline-date { padding: 14px; }
-  .hero-inner { flex-direction: column-reverse; text-align: center; }
+  .hero-inner { flex-direction: column-reverse; align-items: center; text-align: center; }
   .hero-photo-wrap { width: 280px; height: 230px; }
   .hero-blob { width: 320px; height: 270px; }
-  .thought-trail { display: none; }
   .hero-links, .hero-actions { justify-content: center; }
-  .decor-icon { opacity: 0.3; }
-  .decor-rushmore, .decor-bridge { width: 80px; }
-  .decor-bridge-2, .decor-liberty-2, .decor-rushmore-2, .decor-capitol-2 { display: none; }
 }

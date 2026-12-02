@@ -24,6 +24,10 @@ const setActiveLink = () => {
       current = section;
     }
   });
+  // At the very bottom, the last section may be too short to reach the threshold
+  if (window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 2) {
+    current = sections[sections.length - 1] || current;
+  }
   navLinks.forEach(link => {
     link.classList.toggle('active', document.querySelector(link.getAttribute('href')) === current);
   });
